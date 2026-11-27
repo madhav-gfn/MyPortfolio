@@ -37,7 +37,7 @@ Exports `syncSeoData({ rootDir, mode = 'production', logger = console })` and ru
     - `id`, `slug` (`slugify(repo.name)`, unique), `title` (repo name), `displayTitle`, `description`, `techStack`, `features`, `topics` (preserving `'portfolio'`/`'others'` plus tech topics), `category` (`'featured'` if `portfolio` in `topics`, else `'other'`), `github` (`repo.html_url`), `liveDemo` (`repo.homepage || ''`), `createdAt`, `updatedAt`, `thumbnail` (`preview/thumbnail.png` URL or GitHub OpenGraph URL).
   - **Fallback behavior:** If GitHub API fails, rate-limits (403), or times out:
     1. Keep existing non-empty `src/data/generatedProjects.json` on disk if present.
-    2. Otherwise synthesize a deterministic baseline array from `projectOverrides.js` + `profileData.featuredProjects`, filling `slug`, `title`, `displayTitle`, `description`, `techStack`, `features`, `topics: ['portfolio']` (or `['others']`), `category`, `github: "https://github.com/<username>/<repo>"`, and `liveDemo: ""`, ensuring `/projects` and every `/projects/:slug` pre-render with complete data. (Any draft `TODO: verify` comments in `projectOverrides.js` are cleaned up during implementation so all copy is accurate.)
+    2. Otherwise synthesize a deterministic baseline array from `projectOverrides.js` + `profileData.featuredProjects`, filling `slug`, `title`, `displayTitle`, `description`, `techStack`, `features`, `topics: ['portfolio']` (or `['others']`), `category`, `github` (populated as `"https://github.com/<username>/<repo>"` ONLY when `repoName` is explicitly mapped, otherwise `""`), `thumbnail` (populated from `preview/thumbnail.png` / OpenGraph URL when `repoName` is mapped, otherwise `""`), and `liveDemo: ""`, ensuring `/projects` and every `/projects/:slug` pre-render with complete data. (Any draft `TODO: verify` comments in `projectOverrides.js` are cleaned up during implementation so all copy is accurate.)
 - **Medium Blog Sync (`src/data/generatedBlogs.json`):**
   - Normalizes handle (`@madmishra72`) and fetches `https://medium.com/feed/<handle>` with a desktop browser `User-Agent` (8-second timeout).
   - Parses `<item>` XML blocks into `{ id, slug, title, link, author, pubDate, categories, contentHtml, text, excerpt, thumbnail, readingMinutes }` (reusing a shared pure RSS parser/normalizer helper compatible with Node & browser).
@@ -202,7 +202,8 @@ Replaces the current catch-all `rewrites` (which turned nonexistent paths into H
    - `Contact.jsx`: add `target="_blank" rel="noopener noreferrer"` on external social links.
    - `About.jsx`: fix skipped heading levels (`Education` `<h3>` -> `<h2>`; `Achievements` and `Certifications` `<h4>` -> `<h3>`), add semantic `<time>` on periods, and link to `/resume`.
    - `Blogs.jsx` & `ProjectDetail.jsx`: wrap dates in `<time dateTime={...}>` formatted in UTC (`formatUtcDate`).
-5. **ESLint Compatibility (`frontend/eslint.config.js`):**
+5. **ESLint Compatibility (`frontend/eslint.config.js` & `frontend/package.json`):**
+   - Ensure `globals` and `@eslint/js` are listed in `frontend/package.json` `devDependencies` and installed in `node_modules` so `npm run lint` resolves imports cleanly.
    - Update `globalIgnores(['dist', 'dist-ssr'])`.
    - Add Node environment overrides (`globals: globals.node`) for `scripts/**/*.mjs` and `api/**/*.js`, and exempt `src/entry-server.jsx` / `src/components/SEO.jsx` / `src/data/**` from `react-refresh/only-export-components` where non-component helpers are exported.
 
@@ -213,7 +214,7 @@ Replaces the current catch-all `rewrites` (which turned nonexistent paths into H
 1. **Automated Build & SEO Verification (`frontend/scripts/verify-seo.mjs`, `npm run seo:verify`):**
    - Runs after `npm run build` and asserts exit code `0`.
    - Verifies flat HTML files (`dist/index.html`, `dist/about.html`, `dist/projects.html`, every `dist/projects/<slug>.html`, `dist/resume.html`, `dist/blogs.html`, `dist/contact.html`, `dist/404.html`) exist and contain non-empty `<div id="root">`.
-   - For every 200-indexable HTML file: asserts single `<h1>`, non-empty `<title>`, `<meta name="description">`, `<link rel="canonical">` starting with `https://www.madhavmishra.me`, `og:image` pointing to `https://www.madhavmishra.me/...`, no `style="opacity:0"` on `<h1>`, no literal `%VITE_`, and valid JSON-LD (`JSON.parse`).
+   - For every 200-indexable HTML file: asserts single `<h1>`, non-empty `<title>`, `<meta name="description">`, `<link rel="canonical">` starting with `https://www.madhavmishra.me`, valid absolute `https://` `og:image` (`https://www.madhavmishra.me/og-image.png` on all static routes and valid `https://` URL on dynamic project pages), no `style="opacity:0"` on `<h1>` or its page/hero ancestor wrappers, no literal `%VITE_`, and valid JSON-LD (`JSON.parse`).
    - For `dist/404.html`: asserts `<meta name="robots" content="noindex, follow">` and confirms `<link rel="canonical">` is omitted.
    - Verifies `dist/sitemap.xml` (valid XML containing all canonical routes and excluding `Madhav_Mishra_Resume.pdf`), `dist/robots.txt`, `dist/llms.txt`, `dist/llms-full.txt`, `dist/rss.xml`, `dist/site.webmanifest`, `dist/og-image.png`, and `dist/<indexNowKey>.txt` exist and are non-empty.
 2. **Lint & Real-Browser Verification (`vite preview`):**
