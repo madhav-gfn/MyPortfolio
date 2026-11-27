@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import { motion } from 'framer-motion';
 import { HiX, HiExternalLink, HiCode } from 'react-icons/hi';
 import { FaGithub, FaCalendar } from 'react-icons/fa';
+import { trackEvent } from '../utils/analytics';
 
 const ProjectModal = ({ project, isOpen, onClose }) => {
   const githubUsername = import.meta.env.VITE_GITHUB_USERNAME;
@@ -39,6 +40,14 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
   }, [project, isOpen, githubUsername]);
 
   if (!project) return null;
+
+  const trackModalLink = (linkType) => {
+    trackEvent('project_link_click', {
+      link_type: linkType,
+      project_title: project.displayTitle || project.title,
+      source: 'modal',
+    });
+  };
 
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -137,6 +146,7 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                               href={project.github}
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={() => trackModalLink('github')}
                               className="cursor-target flex items-center gap-2 px-4 py-2 bg-gray-700/50 hover:bg-gray-700 text-white rounded-lg transition-colors duration-200"
                             >
                               <FaGithub className="w-4 h-4" />
@@ -148,6 +158,7 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                               href={project.liveDemo}
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={() => trackModalLink('live_demo')}
                               className="cursor-target flex items-center gap-2 px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-colors duration-200"
                             >
                               <HiExternalLink className="w-4 h-4" />

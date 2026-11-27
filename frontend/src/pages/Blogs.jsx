@@ -5,6 +5,7 @@ import { FaMedium } from 'react-icons/fa';
 import Loader from '../components/Loader';
 import BlogModal from '../components/BlogModal';
 import { fetchMediumPosts, mediumProfileUrl } from '../utils/fetchMedium';
+import { trackEvent } from '../utils/analytics';
 
 const MEDIUM_USERNAME = import.meta.env.VITE_MEDIUM_USERNAME;
 
@@ -45,6 +46,7 @@ const Blogs = () => {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openPost = (post) => {
+    trackEvent('blog_modal_open', { blog_title: post.title });
     // Shape the post for the existing BlogModal.
     setSelected({
       title: post.title,
@@ -55,6 +57,10 @@ const Blogs = () => {
       tags: post.categories,
       link: post.link,
     });
+  };
+
+  const trackProfileClick = () => {
+    trackEvent('blog_external_click', { link_type: 'profile' });
   };
 
   if (isLoading) return <Loader />;
@@ -84,6 +90,7 @@ const Blogs = () => {
             href={mediumProfileUrl(MEDIUM_USERNAME)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={trackProfileClick}
             className="cursor-target inline-flex items-center gap-2 px-5 py-2.5 border border-white/20 hover:border-red-500/50 rounded-xl text-sm font-medium transition-all duration-300"
           >
             <FaMedium className="w-4 h-4" />
@@ -107,6 +114,7 @@ const Blogs = () => {
                 href={mediumProfileUrl(MEDIUM_USERNAME)}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={trackProfileClick}
                 className="cursor-target inline-flex items-center gap-2 px-5 py-2.5 border border-white/20 rounded-xl text-sm font-medium hover:border-red-500/50 transition-colors"
               >
                 Open Medium <HiExternalLink className="w-4 h-4" />
@@ -134,6 +142,7 @@ const Blogs = () => {
               href={mediumProfileUrl(MEDIUM_USERNAME)}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={trackProfileClick}
               className="cursor-target inline-flex items-center gap-2 px-5 py-2.5 bg-red-500 hover:bg-red-600 rounded-xl text-sm font-medium transition-colors"
             >
               <FaMedium className="w-4 h-4" /> Visit my Medium

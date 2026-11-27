@@ -15,6 +15,7 @@ Copy `frontend/.env.example` to `frontend/.env` and adjust the values as needed.
 | --- | --- | --- |
 | `VITE_PROJECTS_SOURCE` | Selects the projects data source. Use `backend` to load from the API or `github` to load directly from GitHub. Defaults to `backend` for any other value. | `backend` |
 | `VITE_GITHUB_USERNAME` | GitHub username used when `VITE_PROJECTS_SOURCE=github`. | `octocat` |
+| `VITE_GA_MEASUREMENT_ID` | Google Analytics 4 Measurement ID (tracked in production builds only). | `G-XXXXXXXXXX` |
 
 ## Expanding the ESLint configuration
 

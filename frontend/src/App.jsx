@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { AnimatePresence } from 'framer-motion';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
+import GoogleAnalytics from './components/GoogleAnalytics';
 
 // Pages
 import Home from './pages/Home';
@@ -65,6 +66,7 @@ function App() {
       </div>
       <Analytics />
       <SpeedInsights />
+      <GoogleAnalytics />
     </Router>
   );
 }

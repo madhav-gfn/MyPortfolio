@@ -3,6 +3,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
 import { motion } from 'framer-motion';
 import { HiX, HiCalendar, HiUser, HiClock, HiExternalLink } from 'react-icons/hi';
+import { trackEvent } from '../utils/analytics';
 
 const BlogModal = ({ blog, isOpen, onClose, formatDate, getReadingTime }) => {
   if (!blog) return null;
@@ -100,6 +101,12 @@ const BlogModal = ({ blog, isOpen, onClose, formatDate, getReadingTime }) => {
                           href={blog.link}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() =>
+                            trackEvent('blog_external_click', {
+                              link_type: 'article',
+                              blog_title: blog.title,
+                            })
+                          }
                           className="cursor-target inline-flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded-lg transition-colors"
                         >
                           Read on Medium

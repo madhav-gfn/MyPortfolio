@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { HiDownload, HiArrowRight, HiBriefcase } from 'react-icons/hi';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { RESUME_URL } from '../data/madhavKnowledge';
+import { trackEvent } from '../utils/analytics';
 
 const About = () => {
   const summary = "Computer Science undergraduate specializing in HCI and Gaming Technology at IIIT Nagpur. Passionate about building scalable distributed systems, AI-powered applications, and performant backends. Experienced with LLM orchestration, cloud infrastructure, and full-stack development.";
@@ -149,6 +150,7 @@ const About = () => {
                 href={RESUME_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('resume_view_click', { source: 'about' })}
                 className="cursor-target group inline-flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-medium rounded-xl transition-all duration-300 hover:shadow-glow-lg"
               >
                 <HiDownload className="w-5 h-5 transition-transform group-hover:translate-y-0.5" />
@@ -167,6 +169,7 @@ const About = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub"
+                  onClick={() => trackEvent('social_link_click', { platform: 'GitHub', location: 'about' })}
                   className="cursor-target w-11 h-11 flex items-center justify-center rounded-xl border border-white/20 text-gray-400 hover:text-red-500 hover:border-red-500 transition-all duration-200"
                 >
                   <FaGithub className="w-5 h-5" />
@@ -176,6 +179,7 @@ const About = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
+                  onClick={() => trackEvent('social_link_click', { platform: 'LinkedIn', location: 'about' })}
                   className="cursor-target w-11 h-11 flex items-center justify-center rounded-xl border border-white/20 text-gray-400 hover:text-red-500 hover:border-red-500 transition-all duration-200"
                 >
                   <FaLinkedin className="w-5 h-5" />
@@ -420,7 +424,13 @@ const About = () => {
                     <h4 className="text-white font-semibold text-sm mb-2">{cert.name}</h4>
                     <p className="text-gray-400 text-xs mb-2">{cert.issuer}</p>
                     {cert.link ? (
-                      <a href={cert.link} target="_blank" rel="noopener noreferrer" className="text-red-500 text-xs hover:text-red-400 transition-colors">
+                      <a
+                        href={cert.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackEvent('certification_click', { name: cert.name })}
+                        className="text-red-500 text-xs hover:text-red-400 transition-colors"
+                      >
                         View Credential →
                       </a>
                     ) : cert.id ? (

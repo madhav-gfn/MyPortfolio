@@ -6,6 +6,7 @@ import * as yup from 'yup';
 import emailjs from '@emailjs/browser';
 import { HiMail, HiUser, HiChat, HiPaperAirplane, HiLocationMarker, HiPhone, HiCheckCircle, HiExclamationCircle } from 'react-icons/hi';
 import { FaGithub, FaLinkedin, FaMedium, FaInstagram } from 'react-icons/fa';
+import { trackEvent } from '../utils/analytics';
 
 const contactSchema = yup.object({
   name: yup
@@ -66,6 +67,7 @@ const Contact = () => {
       );
 
       setIsSubmitted(true);
+      trackEvent('contact_form_submit', { status: 'success' });
       reset();
 
       // Reset success message after 5 seconds
@@ -73,6 +75,7 @@ const Contact = () => {
         setIsSubmitted(false);
       }, 5000);
     } catch (error) {
+      trackEvent('contact_form_submit', { status: 'error' });
       if (error?.text) {
         // EmailJS error format
         setSubmitError(`Failed to send message: ${error.text}`);
@@ -313,6 +316,7 @@ const Contact = () => {
                     {info.href ? (
                       <a
                         href={info.href}
+                        onClick={() => trackEvent('contact_direct_click', { type: info.label.toLowerCase() })}
                         className="cursor-target text-white hover:text-red-500 transition-colors font-medium"
                       >
                         {info.value}
@@ -333,6 +337,7 @@ const Contact = () => {
                   <motion.a
                     key={social.label}
                     href={social.href}
+                    onClick={() => trackEvent('social_link_click', { platform: social.label, location: 'contact' })}
                     initial={{ opacity: 0, scale: 0 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.6 + index * 0.1 }}

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { HiX, HiPaperAirplane, HiChat, HiDownload, HiExternalLink } from 'react-icons/hi';
 import { getMadhavReply, GREETING, INITIAL_SUGGESTIONS } from '../data/madhavKnowledge';
+import { trackEvent } from '../utils/analytics';
 
 /** Small red monogram avatar used in the launcher and bot bubbles. */
 const Avatar = ({ size = 'md' }) => {
@@ -21,10 +22,23 @@ const ActionLink = ({ link, onNavigate }) => {
   const base =
     'cursor-target inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-red-500/40 text-red-400 hover:bg-red-500 hover:text-white transition-all duration-200';
   const icon = link.download ? <HiDownload className="w-3.5 h-3.5" /> : link.href ? <HiExternalLink className="w-3.5 h-3.5" /> : null;
+  const targetType = link.to ? 'internal' : link.download ? 'download' : 'external';
+  const trackAction = () =>
+    trackEvent('ask_madhav_action_click', {
+      label: link.label,
+      target_type: targetType,
+    });
 
   if (link.to) {
     return (
-      <Link to={link.to} onClick={onNavigate} className={base}>
+      <Link
+        to={link.to}
+        onClick={() => {
+          trackAction();
+          onNavigate();
+        }}
+        className={base}
+      >
         {link.label}
       </Link>
     );
@@ -35,6 +49,7 @@ const ActionLink = ({ link, onNavigate }) => {
       download={link.download || undefined}
       target={link.href?.startsWith('http') ? '_blank' : undefined}
       rel="noopener noreferrer"
+      onClick={trackAction}
       className={base}
     >
       {icon}
@@ -102,9 +117,10 @@ const AskMadhav = () => {
     if (isOpen) setShowTip(false);
   }, [isOpen]);
 
-  const send = useCallback((raw) => {
+  const send = useCallback((raw, inputType = 'typed') => {
     const text = (raw ?? '').trim();
     if (!text) return;
+    trackEvent('ask_madhav_query', { input_type: inputType });
     setInput('');
     setMessages((m) => [...m, { id: nextId(), from: 'user', text }]);
     setIsTyping(true);
@@ -119,7 +135,7 @@ const AskMadhav = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    send(input);
+    send(input, 'typed');
   };
 
   return (
@@ -183,7 +199,7 @@ const AskMadhav = () => {
                         {msg.chips.map((chip, i) => (
                           <button
                             key={i}
-                            onClick={() => send(chip)}
+                            onClick={() => send(chip, 'chip')}
                             className="cursor-target px-3 py-1.5 rounded-full text-xs text-gray-300 border border-white/15 hover:border-red-500/60 hover:text-white transition-all duration-200"
                           >
                             {chip}
@@ -210,7 +226,7 @@ const AskMadhav = () => {
                   {INITIAL_SUGGESTIONS.map((s, i) => (
                     <button
                       key={i}
-                      onClick={() => send(s)}
+                      onClick={() => send(s, 'suggestion')}
                       className="cursor-target px-3 py-1.5 rounded-full text-xs text-gray-300 border border-white/15 hover:border-red-500/60 hover:text-white transition-all duration-200"
                     >
                       {s}
@@ -249,7 +265,10 @@ const AskMadhav = () => {
           {!isOpen && showTip && (
             <motion.button
               key="tip"
-              onClick={() => setIsOpen(true)}
+              onClick={() => {
+                setIsOpen(true);
+                trackEvent('ask_madhav_open', { trigger: 'nudge' });
+              }}
               initial={{ opacity: 0, x: 12, scale: 0.8 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 12, scale: 0.8 }}
@@ -265,7 +284,13 @@ const AskMadhav = () => {
 
         {/* Floaty launcher */}
         <motion.button
-          onClick={() => setIsOpen((v) => !v)}
+          onClick={() => {
+            const nextOpen = !isOpen;
+            setIsOpen(nextOpen);
+            if (nextOpen) {
+              trackEvent('ask_madhav_open', { trigger: 'launcher' });
+            }
+          }}
           aria-label={isOpen ? 'Close Ask Madhav chat' : 'Open Ask Madhav chat'}
           animate={isOpen ? { y: 0 } : { y: [0, -9, 0] }}
           transition={isOpen ? { duration: 0.2 } : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}

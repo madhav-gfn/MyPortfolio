@@ -5,6 +5,7 @@ import { FaGithub } from 'react-icons/fa';
 import Loader from '../components/Loader';
 import ProjectModal from '../components/ProjectModal';
 import { getProjectOverride } from '../data/projectOverrides';
+import { trackEvent } from '../utils/analytics';
 
 const Projects = () => {
   const githubUsername = import.meta.env.VITE_GITHUB_USERNAME;
@@ -115,6 +116,14 @@ const Projects = () => {
     filter === 'all' || project.techStack?.includes(filter)
   );
 
+  const handleSelectProject = (project, featured = false) => {
+    trackEvent('project_modal_open', {
+      project_title: project.displayTitle || project.title,
+      featured,
+    });
+    setSelectedProject(project);
+  };
+
 
   if (isLoading) return <Loader />;
   if (error) {
@@ -191,7 +200,7 @@ const Projects = () => {
                   >
                     <ProjectCard
                       project={project}
-                      onClick={() => setSelectedProject(project)}
+                      onClick={() => handleSelectProject(project, true)}
                       featured
                     />
                   </motion.div>
@@ -224,7 +233,10 @@ const Projects = () => {
             {filters.map((tech) => (
               <button
                 key={tech}
-                onClick={() => setFilter(tech)}
+                onClick={() => {
+                  setFilter(tech);
+                  trackEvent('project_filter_select', { filter: tech });
+                }}
                 className={`cursor-target px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${filter === tech
                   ? 'bg-gray-300 text-black'
                   : 'bg-black text-white border border-white/20 hover:border-gray-500'
@@ -252,7 +264,7 @@ const Projects = () => {
                   >
                     <ProjectCard
                       project={project}
-                      onClick={() => setSelectedProject(project)}
+                      onClick={() => handleSelectProject(project, false)}
                     />
                   </motion.div>
                 ))}
@@ -302,6 +314,15 @@ const ProjectCard = ({ project, onClick }) => {
       // Both failed, show placeholder
       setImgFailed(true);
     }
+  };
+
+  const handleCardLinkClick = (e, linkType) => {
+    e.stopPropagation();
+    trackEvent('project_link_click', {
+      link_type: linkType,
+      project_title: project.displayTitle || project.title,
+      source: 'card',
+    });
   };
 
   return (
@@ -370,7 +391,7 @@ const ProjectCard = ({ project, onClick }) => {
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => handleCardLinkClick(e, 'github')}
               className="cursor-target flex items-center gap-2 text-gray-400 hover:text-red-500 transition-colors"
             >
               <FaGithub className="w-4 h-4" />
@@ -382,7 +403,7 @@ const ProjectCard = ({ project, onClick }) => {
               href={project.liveDemo}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => handleCardLinkClick(e, 'live_demo')}
               className="cursor-target flex items-center gap-2 text-white hover:text-red-500 transition-colors"
             >
               <HiExternalLink className="w-4 h-4" />
