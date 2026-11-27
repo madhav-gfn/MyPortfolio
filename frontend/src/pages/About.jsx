@@ -3,8 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { HiDownload, HiArrowRight, HiBriefcase } from 'react-icons/hi';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
-
-const RESUME_URL = '/Madhav_Mishra_Resume.pdf';
+import { RESUME_URL } from '../data/madhavKnowledge';
 
 const About = () => {
   const summary = "Computer Science undergraduate specializing in HCI and Gaming Technology at IIIT Nagpur. Passionate about building scalable distributed systems, AI-powered applications, and performant backends. Experienced with LLM orchestration, cloud infrastructure, and full-stack development.";
@@ -148,11 +147,12 @@ const About = () => {
             <div className="flex flex-wrap items-center gap-4 mt-8">
               <a
                 href={RESUME_URL}
-                download
+                target="_blank"
+                rel="noopener noreferrer"
                 className="cursor-target group inline-flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-medium rounded-xl transition-all duration-300 hover:shadow-glow-lg"
               >
                 <HiDownload className="w-5 h-5 transition-transform group-hover:translate-y-0.5" />
-                Download Résumé
+                View Résumé
               </a>
               <Link
                 to="/contact"

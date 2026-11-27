@@ -12,7 +12,7 @@
  * facts below. Matching is keyword-score based with a graceful fallback.
  */
 
-export const RESUME_URL = '/Madhav_Mishra_Resume.pdf';
+export const RESUME_URL = 'https://drive.google.com/drive/folders/1oOVtkp6A8hKWekuDCl4QkZefoWp3105q?usp=sharing';
 
 export const GREETING = {
   text: "Hi! I'm Madhav's assistant 👋 Ask me about his skills, projects, experience, or how to get in touch.",
@@ -200,8 +200,8 @@ const INTENTS = [
     id: 'resume',
     keywords: ['resume', 'résumé', 'cv', 'download', 'pdf'],
     answer: () => ({
-      text: "Here's Madhav's résumé — you can download the full PDF:",
-      links: [{ label: 'Download résumé (PDF)', href: RESUME_URL, download: true }, { label: 'About page', to: '/about' }],
+      text: "Here's Madhav's current résumé:",
+      links: [{ label: 'View résumé on Google Drive', href: RESUME_URL }, { label: 'About page', to: '/about' }],
     }),
   },
   {
